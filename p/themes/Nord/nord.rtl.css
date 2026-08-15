@@ -663,10 +663,6 @@ img.favicon {
 	margin: 10px 0 50px;
 }
 
-.aside_feed .category .title:not([data-unread="0"]) {
-	width: calc(100% - 35px - 20px);
-}
-
 .aside_feed .tree-folder-items.active {
 	padding-bottom: 1rem;
 	background-color: var(--main-background);
@@ -1144,26 +1140,22 @@ optgroup::before {
 
 /*=== Body */
 /*=== Aside main page (categories) */
-.aside_feed .tree-folder-title > .title:not([data-unread="0"])::after {
-	margin: 10px 0;
+.aside_feed .tree-folder-title > .unread-count {
 	padding: 0 0.5rem;
 	font-size: 0.9rem;
 }
 
-.aside .category .title:not([data-unread="0"])::after,
-.aside .feed .item-title:not([data-unread="0"])::after {
-	margin: calc(var(--frss-padding-top-bottom)) 0 0 0;
+.aside .unread-count {
 	text-align: left;
-	left: 0.25rem;
 }
 
-.aside .feed.active .item-title:not([data-unread="0"])::after {
+.aside .feed.active .unread-count {
+	background-color: var(--highlight);
 	color: var(--main-background);
 	border: none;
-	background-color: var(--highlight);
 }
 
-.aside .feed.active:hover .item-title:not([data-unread="0"])::after {
+.aside .feed.active:hover .unread-count {
 	background-color: var(--text-default);
 }
 

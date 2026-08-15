@@ -733,23 +733,23 @@ button:hover .icon,
 }
 
 /*=== Aside main page (categories) */
-.aside.aside_feed .category .title:not([data-unread="0"])::after,
+.aside.aside_feed .tree-folder-title > .unread-count,
 .global .box.category .title:not([data-unread="0"])::after,
 .global .feed .item-title:not([data-unread="0"])::after {
 	background-color: var(--background-color-light-shadowed);
 	color: var(--font-color-grey);
 }
 
-.aside.aside_feed .category .tree-folder-title:hover .title:not([data-unread="0"])::after {
+.aside.aside_feed .category .tree-folder-title:hover > .unread-count {
 	background-color: var(--background-color-light);
 }
 
-.aside.aside_feed .feed .item-title:not([data-unread="0"])::after {
+.aside.aside_feed .feed .item-title > .unread-count {
 	background-color: var(--background-color-light);
 	color: var(--font-color-grey);
 }
 
-.aside.aside_feed .feed:hover .item-title:not([data-unread="0"])::after {
+.aside.aside_feed .feed:hover .item-title > .unread-count {
 	background-color: var(--background-color-light-shadowed);
 }
 

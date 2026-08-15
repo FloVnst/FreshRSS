@@ -1,0 +1,1679 @@
+@charset "UTF-8";
+
+/*
+	Quiet — a calm, near-monochrome reading theme for FreshRSS.
+
+	Loaded after `base-theme/frss.css` (see the "files" array in metadata.json),
+	so every rule here is an override of the shared structural base. Nothing in
+	frss.css, the PHP views or the JS is modified by this theme.
+
+	Conventions used throughout:
+	  * All values come from the token block below — no loose colours or sizes.
+	  * Logical properties (`padding-inline`, `border-inline-start`, `inset-inline-end`)
+	    are used wherever a direction-sensitive value is needed, so that the
+	    rtlcss-generated `quiet.rtl.css` is byte-identical to this file.
+	  * Hierarchy is built with space, weight and contrast first; borders and
+	    surfaces are the last resort.
+	  * Chroma is reserved for two things: feed favicons, and states whose meaning
+	    depends on colour (error / success / warning). Everything else is ink.
+*/
+
+/*=== DESIGN TOKENS */
+/*==================*/
+:root {
+	color-scheme: light;
+
+	/* Space — a 4px-based scale */
+	--q-space-1: 0.25rem;
+	--q-space-2: 0.5rem;
+	--q-space-3: 0.75rem;
+	--q-space-4: 1rem;
+	--q-space-5: 1.5rem;
+	--q-space-6: 2rem;
+	--q-space-7: 3rem;
+
+	/* Radius */
+	--q-radius-sm: 0.25rem;
+	--q-radius-md: 0.375rem;
+	--q-radius-lg: 0.625rem;
+	--q-radius-full: 9999px;
+
+	/* Type */
+	--q-font-ui: system-ui, -apple-system, "Segoe UI", "Inter", roboto, "Helvetica Neue", arial, sans-serif;
+	--q-font-reading: ui-serif, georgia, "Iowan Old Style", "Source Serif Pro", "Times New Roman", serif;
+	--q-font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Mono", consolas, monospace;
+
+	--q-text-xs: 0.6875rem;
+	--q-text-sm: 0.8125rem;
+	--q-text-md: 0.875rem;
+	--q-text-lg: 1rem;
+	--q-text-xl: 1.0625rem;
+	--q-text-2xl: clamp(1.3rem, 1.1rem + 0.85vw, 1.65rem);
+
+	--q-leading-tight: 1.3;
+	--q-leading-normal: 1.55;
+	--q-leading-reading: 1.7;
+
+	/* Motion — short, and switched off under prefers-reduced-motion */
+	--q-motion: 120ms;
+	--q-ease: cubic-bezier(0.2, 0, 0.2, 1);
+
+	/* Surfaces, from the furthest back to the closest */
+	--q-canvas: #f7f7f6;
+	--q-surface: #fff;
+	--q-surface-2: #f2f2f0;
+	--q-hover: #efefec;
+	--q-active: #e7e7e3;
+	--q-scrim: #1e1f2159;
+	--q-selection: #16171a1f;
+
+	/* Lines */
+	--q-line: #e8e8e4;
+	--q-line-strong: #d5d5d0;
+
+	/* Ink — a three-step ramp. Every step clears WCAG AA (4.5:1) against every
+	   surface in the theme, including the darkest one (a selected row), because
+	   all three carry real text: --q-ink-3 is what a read article title and a
+	   date are set in, not decoration. Verified ratios, light mode:
+	     ink 17.9 / 14.5   ink-2 9.7 / 7.8   ink-3 5.6 / 4.5   (surface / selected) */
+	--q-ink: #16171a;
+	--q-ink-2: #40454b;
+	--q-ink-3: #66686c;
+	--q-ink-on-accent: #fbfbfa;
+
+	/* Accent — deliberately the same value as the ink: the theme is monochrome
+	   and identity comes from weight and surface, not from hue. */
+	--q-accent: #16171a;
+	--q-accent-hover: #000;
+	--q-focus: #16171a;
+
+	/* Meaning-bearing colours only */
+	--q-danger: #9c2c1f;
+	--q-danger-bg: #fbeeec;
+	--q-danger-line: #eccfca;
+	--q-success: #1b6a44;
+	--q-success-bg: #eef6f1;
+	--q-success-line: #c9e2d5;
+	--q-warn: #7f5c08;
+	--q-warn-bg: #fbf5e7;
+	--q-warn-line: #ead9b4;
+	--q-info: #2a5a86;
+	--q-info-bg: #eef3f8;
+	--q-info-line: #cbdcea;
+
+	/* Icon tone — every `img.icon` is flattened to a single grey so that the
+	   theme icon set and any icon still served by the shared fallback folder
+	   read as one family. See the `img.icon` rule. */
+	--q-icon-tone: invert(40%);
+	--q-icon-tone-strong: invert(11%);
+	--q-icon-tone-inverse: invert(100%);
+	--q-icon-idle-opacity: 0.32;
+
+	/* Elevation — vertical-only offsets, so RTL mirroring is a no-op */
+	--q-shadow-sm: 0 1px 2px #00000012;
+	--q-shadow-md: 0 2px 4px #0000000f, 0 8px 24px #00000014;
+	--q-shadow-lg: 0 4px 8px #00000012, 0 16px 48px #0000001f;
+
+	/* --- Bridge into the shared base -------------------------------------
+	   frss.css draws its structure from these variables; remapping them here
+	   is what makes the untouched base pick up the theme automatically. */
+	--frss-font-color-dark: var(--q-ink);
+	--frss-font-color-grey-dark: var(--q-ink-2);
+	--frss-font-color-grey-light: var(--q-ink-3);
+	--frss-font-color-light: var(--q-ink-on-accent);
+	--frss-font-color-disabled: var(--q-ink-3);
+	--frss-font-color-error: var(--q-danger);
+	--frss-background-color-error-transparent: var(--q-danger-bg);
+
+	--frss-background-color: var(--q-surface);
+	--frss-background-color-transparent: #ffffffd9;
+	--frss-background-color-middle: var(--q-surface-2);
+	--frss-background-color-dark: var(--q-line-strong);
+
+	--frss-border-color: var(--q-line);
+	--frss-border-color-error: var(--q-danger-line);
+
+	--frss-switch-accent-color: var(--q-accent);
+
+	--frss-dragdrop-color: var(--q-accent);
+	--frss-dragdrop-color-transparent: #16171a14;
+
+	--frss-darken-background-hover-transparent: #16171a0f;
+	--frss-modal-background-color-transparent: var(--q-scrim);
+	--frss-box-shadow-color-transparent: #00000014;
+
+	--frss-scrollbar-handle: #16171a2e;
+	--frss-scrollbar-handle-hover: #16171a54;
+	--frss-scrollbar-track: transparent;
+	--frss-scrollbar-track-hover: #16171a0a;
+
+	--frss-noThumbnailImage-background-color: var(--q-surface-2);
+
+	--frss-padding-flux-items: var(--q-space-3);
+	--frss-padding-top-bottom: var(--q-space-2);
+	--width-aside: 272px;
+}
+
+/*=== DARK MODE
+	Designed as its own interface: the surfaces are re-stacked (canvas darkest,
+	reading plane slightly raised) rather than inverted, and the ink ramp is
+	re-tuned so that secondary text keeps a ≥4.5:1 ratio on its own surface. */
+
+@media (prefers-color-scheme: dark) {
+	:root.darkMode_auto {
+		color-scheme: dark;
+
+		--q-canvas: #0d0e0f;
+		--q-surface: #141517;
+		--q-surface-2: #1c1e20;
+		--q-hover: #202225;
+		--q-active: #292c30;
+		--q-scrim: #0009;
+		--q-selection: #e9eaec26;
+
+		--q-line: #24262a;
+		--q-line-strong: #383c41;
+
+		/* ink 15.2 / 11.7   ink-2 10.7 / 8.2   ink-3 5.9 / 4.5 (surface / selected) */
+		--q-ink: #e9eaec;
+		--q-ink-2: #c2c6cc;
+		--q-ink-3: #909296;
+		--q-ink-on-accent: #101113;
+
+		--q-accent: #e9eaec;
+		--q-accent-hover: #fff;
+		--q-focus: #e9eaec;
+
+		--q-danger: #e88a7d;
+		--q-danger-bg: #2a1815;
+		--q-danger-line: #4d2a24;
+		--q-success: #6fc79b;
+		--q-success-bg: #12241b;
+		--q-success-line: #234534;
+		--q-warn: #d8b264;
+		--q-warn-bg: #241d0e;
+		--q-warn-line: #46381c;
+		--q-info: #86b3d9;
+		--q-info-bg: #121c26;
+		--q-info-line: #253a4d;
+
+		--q-icon-tone: invert(69%);
+		--q-icon-tone-strong: invert(92%);
+		--q-icon-tone-inverse: invert(8%);
+		--q-icon-idle-opacity: 0.38;
+
+		--q-shadow-sm: 0 1px 2px #0000004d;
+		--q-shadow-md: 0 2px 4px #00000059, 0 8px 24px #00000073;
+		--q-shadow-lg: 0 4px 8px #00000059, 0 16px 48px #00000080;
+
+		--frss-background-color-transparent: #141517d9;
+		--frss-dragdrop-color-transparent: #e9eaec14;
+		--frss-darken-background-hover-transparent: #e9eaec14;
+		--frss-box-shadow-color-transparent: #00000073;
+		--frss-scrollbar-handle: #e9eaec24;
+		--frss-scrollbar-handle-hover: #e9eaec4d;
+		--frss-scrollbar-track-hover: #e9eaec0a;
+	}
+}
+
+/*=== GENERAL */
+/*============*/
+html, body {
+	background-color: var(--q-canvas);
+	color: var(--q-ink);
+	font-family: var(--q-font-ui);
+	font-size: 16px;
+	line-height: var(--q-leading-normal);
+	text-rendering: optimizelegibility;
+	font-synthesis: none;
+}
+
+::selection {
+	background-color: var(--q-selection);
+}
+
+/*=== Focus
+	Never removed, only replaced. A 2px ring offset onto the surrounding surface
+	stays visible on both the canvas and on filled (accent) controls. */
+
+:focus-visible {
+	outline: 2px solid var(--q-focus);
+	outline-offset: 2px;
+}
+
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--q-focus);
+	outline-offset: 2px;
+}
+
+/*=== Links */
+a, button.as-link {
+	color: var(--q-ink);
+	text-decoration-color: var(--q-line-strong);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+	transition: color var(--q-motion) var(--q-ease), text-decoration-color var(--q-motion) var(--q-ease);
+}
+
+a:hover,
+button.as-link:hover {
+	color: var(--q-accent-hover);
+	text-decoration-color: currentcolor;
+}
+
+/*=== Titles */
+h1, h2, h3, h4, h5, h6 {
+	color: var(--q-ink);
+	font-weight: 600;
+	line-height: var(--q-leading-tight);
+	letter-spacing: -0.011em;
+}
+
+/*=== Rules and separators */
+hr {
+	margin-block: var(--q-space-5);
+	border: 0;
+	border-block-start: 1px solid var(--q-line);
+}
+
+/*=== Forms */
+legend {
+	margin: var(--q-space-6) 0 var(--q-space-2);
+	padding-block: var(--q-space-2);
+	color: var(--q-ink);
+	font-size: var(--q-text-lg);
+	font-weight: 600;
+	border-block-end: 1px solid var(--q-line);
+}
+
+label {
+	min-height: 1.5rem;
+	padding-block: var(--q-space-1);
+	color: var(--q-ink-2);
+	font-size: var(--q-text-md);
+	cursor: pointer;
+}
+
+input, select, textarea {
+	background-color: var(--q-surface);
+	color: var(--q-ink);
+	font-family: inherit;
+	font-size: var(--q-text-md);
+	border: 1px solid var(--q-line-strong);
+	border-radius: var(--q-radius-md);
+	transition: border-color var(--q-motion) var(--q-ease), background-color var(--q-motion) var(--q-ease);
+}
+
+input::placeholder,
+textarea::placeholder {
+	color: var(--q-ink-3);
+}
+
+input:hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+	color: var(--q-ink);
+	border-color: var(--q-ink-3);
+}
+
+input:focus, select:focus, textarea:focus,
+input[type="password"]:focus + .toggle-password {
+	color: var(--q-ink);
+	border-color: var(--q-accent);
+	box-shadow: none;
+}
+
+input:user-invalid, select:user-invalid, textarea:user-invalid {
+	color: var(--q-danger);
+	border-color: var(--q-danger-line);
+}
+
+input:disabled, select:disabled, textarea:disabled {
+	background-color: var(--q-surface-2);
+	color: var(--q-ink-3);
+	border-color: var(--q-line);
+}
+
+option {
+	padding: 0 var(--q-space-2);
+	background-color: var(--q-surface);
+	color: var(--q-ink);
+}
+
+/*=== switch
+	The knob keeps a light face in both modes so the tick glyph baked into the
+	shared enabled/disabled SVGs stays legible. */
+
+.switch {
+	background-color: var(--q-line-strong);
+	border-radius: var(--q-radius-full);
+}
+
+.switch::before {
+	background-color: #fbfbfa;
+	box-shadow: var(--q-shadow-sm);
+}
+
+.switch.active {
+	background-color: var(--q-accent);
+}
+
+.switch:not([disabled]):hover::before {
+	background-color: #fff;
+}
+
+/*=== Tables */
+table {
+	width: 100%;
+	font-size: var(--q-text-md);
+	border-collapse: collapse;
+}
+
+th, td {
+	padding: var(--q-space-2) var(--q-space-3);
+	text-align: start;
+	border-block-end: 1px solid var(--q-line);
+}
+
+th {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-xs);
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+tbody tr:hover {
+	background-color: var(--q-hover);
+}
+
+.config-articleicons th {
+	text-transform: none;
+	letter-spacing: normal;
+}
+
+/*=== COMPONENTS */
+/*===============*/
+/*=== Icons
+	Flatten every raster/vector icon to one grey. `brightness(0)` collapses the
+	source colour while preserving the alpha edges, `invert()` then lifts it to
+	the tone the current mode needs. Scoped to `img` so that emoji icons
+	(`icons_as_emojis` preference, rendered as `<span class="icon">`) are left
+	untouched. Feed favicons carry class `favicon`, never `icon`, so they keep
+	their own colour — they are the only chroma in the shell. */
+
+img.icon {
+	filter: brightness(0) var(--q-icon-tone);
+}
+
+.btn.active img.icon,
+.btn:active img.icon,
+.btn-important img.icon,
+.dropdown-target:target ~ .btn.dropdown-toggle img.icon,
+.tree-folder-items > .item.active img.icon {
+	filter: brightness(0) var(--q-icon-tone-inverse);
+}
+
+a:hover img.icon,
+button:hover img.icon,
+.btn:hover img.icon {
+	filter: brightness(0) var(--q-icon-tone-strong);
+}
+
+.favicon {
+	border-radius: 2px;
+}
+
+/*=== Buttons
+	Laid out as a flex row rather than the base theme's `inline-block`. With
+	`inline-block`, an icon is placed by `vertical-align: middle` against the
+	text baseline box, so it sits a fraction low and the offset changes with the
+	font metrics; a flex row centres icon and label on one axis whatever the
+	face. `gap` then replaces the per-icon margins the base theme sets — those
+	are zeroed below so the two never add up. */
+
+.btn {
+	padding: 0.4rem var(--q-space-3);
+	background-color: var(--q-surface);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--q-space-1);
+	color: var(--q-ink-2);
+	font-family: inherit;
+	font-size: var(--q-text-sm);
+	font-weight: 500;
+	border: 1px solid var(--q-line-strong);
+	border-radius: var(--q-radius-md);
+	line-height: 1.25;
+	white-space: nowrap;
+	transition: background-color var(--q-motion) var(--q-ease), color var(--q-motion) var(--q-ease), border-color var(--q-motion) var(--q-ease);
+}
+
+/* The base theme reveals this one with `display: inline-block`, at a higher
+   specificity than `.btn` — restate it as a flex row. */
+
+.btn-state2.show {
+	display: inline-flex;
+}
+
+/* Spacing between an icon and its label is the flex gap, everywhere. */
+.btn > .icon,
+.btn-icon-text > .icon {
+	margin: 0;
+}
+
+.btn:hover {
+	background-color: var(--q-hover);
+	color: var(--q-ink);
+	border-color: var(--q-ink-3);
+}
+
+.btn:active {
+	background-color: var(--q-active);
+}
+
+.btn.active {
+	background-color: var(--q-accent);
+	color: var(--q-ink-on-accent);
+	border-color: var(--q-accent);
+}
+
+.btn-important {
+	background-color: var(--q-accent);
+	color: var(--q-ink-on-accent);
+	font-weight: 600;
+	border-color: var(--q-accent);
+}
+
+.btn-important:hover {
+	background-color: var(--q-accent-hover);
+	color: var(--q-ink-on-accent);
+	border-color: var(--q-accent-hover);
+}
+
+.btn-attention {
+	background-color: var(--q-surface);
+	color: var(--q-danger);
+	border-color: var(--q-danger-line);
+}
+
+.btn-attention:hover,
+.btn-attention:active {
+	background-color: var(--q-danger-bg);
+	color: var(--q-danger);
+	border-color: var(--q-danger);
+}
+
+button.as-link {
+	font-family: inherit;
+	font-size: inherit;
+}
+
+button:disabled,
+.btn:disabled {
+	color: var(--q-ink-3);
+	border-color: var(--q-line);
+	opacity: 1;
+}
+
+/*=== Stuck groups (input + button, split buttons)
+	Logical corner radii keep the join on the correct side under RTL without
+	any rtlcss rewriting. */
+
+.stick > input:not(:last-child),
+.stick > select:not(:last-child) {
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+
+.stick > .btn:not(:first-child),
+.stick > button:not(:first-child) {
+	margin-inline-start: -1px;
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+
+.group > .btn + .btn {
+	margin-inline-start: var(--q-space-1);
+}
+
+/*=== Navigation lists (configuration pages) */
+.nav-list {
+	background-color: var(--q-canvas);
+	border-inline-end: 1px solid var(--q-line);
+}
+
+.nav-list .nav-header,
+.nav-list .item.nav-header {
+	padding: var(--q-space-4) var(--q-space-4) var(--q-space-2);
+	color: var(--q-ink-3);
+	font-size: var(--q-text-xs);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.nav-list .item > a,
+.nav-list .item > span,
+.nav-list .item > div,
+.nav-list .item .as-link {
+	margin-inline: var(--q-space-2);
+	padding: var(--q-space-2) var(--q-space-3);
+	display: block;
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	border-radius: var(--q-radius-md);
+	text-decoration: none;
+	transition: background-color var(--q-motion) var(--q-ease), color var(--q-motion) var(--q-ease);
+}
+
+.nav-list a:hover,
+.nav-list .nav-section .item:hover .as-link {
+	background-color: var(--q-hover);
+	color: var(--q-ink);
+}
+
+.nav-list .item.active > a,
+.nav-list .item.active .as-link {
+	background-color: var(--q-active);
+	color: var(--q-ink);
+	font-weight: 500;
+}
+
+.nav-list .nav-form {
+	padding: var(--q-space-3) var(--q-space-4);
+}
+
+/*=== Dropdown
+	Toggles and menu entries get the same flex treatment as the buttons above:
+	`.btn.dropdown-toggle` is already covered by the `.btn` rule, `:not(.btn)`
+	picks up the bare toggles (article row actions, article bottom line, category
+	chevrons) without touching the `display: none` the base theme applies to
+	every toggle when printing — see the print block at the end of the file. */
+
+.dropdown-toggle:not(.btn) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--q-space-1);
+}
+
+.flux_content .bottom .dropdown-toggle > .icon {
+	margin: 0;
+}
+
+.dropdown-menu {
+	padding-block: var(--q-space-1);
+	background-color: var(--q-surface);
+	border: 1px solid var(--q-line-strong);
+	border-radius: var(--q-radius-lg);
+	box-shadow: var(--q-shadow-md);
+}
+
+.dropdown-menu .dropdown-header,
+.dropdown-menu .dropdown-section-title {
+	padding: var(--q-space-2) var(--q-space-3);
+	color: var(--q-ink-3);
+	font-size: var(--q-text-xs);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.dropdown-menu .item > a,
+.dropdown-menu .item > button,
+.dropdown-menu .item .as-link,
+.dropdown-menu .item > label {
+	margin-inline: var(--q-space-1);
+	padding: var(--q-space-2) var(--q-space-3);
+	display: flex;
+	align-items: center;
+	gap: var(--q-space-2);
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	border-radius: var(--q-radius-sm);
+	text-align: start;
+	text-decoration: none;
+	transition: background-color var(--q-motion) var(--q-ease), color var(--q-motion) var(--q-ease);
+}
+
+.dropdown-menu .item > a:hover,
+.dropdown-menu .item > button:hover,
+.dropdown-menu .item .as-link:hover,
+.dropdown-menu .item > label:hover:not(.nohover) {
+	background-color: var(--q-hover);
+	color: var(--q-ink);
+}
+
+.dropdown-menu .item.separator {
+	margin-block-start: var(--q-space-1);
+	padding-block-start: var(--q-space-1);
+	border-block-start: 1px solid var(--q-line);
+}
+
+.dropdown-menu > .item[aria-checked="true"] > a {
+	color: var(--q-ink);
+	font-weight: 600;
+}
+
+/* The row is a flex line, so the tick is spaced by the gap, not by a margin. */
+.dropdown-menu > .item[aria-checked="true"] > a::before {
+	margin-inline-end: 0;
+	content: "✓";
+	font-weight: 600;
+}
+
+.dropdown-menu .item .emptylabels {
+	color: var(--q-ink-3);
+	font-style: italic;
+}
+
+.dropdown-target:target ~ .btn.dropdown-toggle {
+	background-color: var(--q-accent);
+	color: var(--q-ink-on-accent);
+	border-color: var(--q-accent);
+}
+
+/*=== Alerts */
+.alert {
+	font-size: var(--q-text-md);
+	border: 1px solid transparent;
+	border-radius: var(--q-radius-lg);
+}
+
+.alert > a {
+	color: inherit;
+	font-weight: 500;
+}
+
+.alert-head {
+	font-size: var(--q-text-md);
+	font-weight: 600;
+}
+
+.alert-warn {
+	background-color: var(--q-warn-bg);
+	color: var(--q-warn);
+	border-color: var(--q-warn-line);
+}
+
+.alert-info {
+	background-color: var(--q-info-bg);
+	color: var(--q-info);
+	border-color: var(--q-info-line);
+}
+
+.alert-success {
+	background-color: var(--q-success-bg);
+	color: var(--q-success);
+	border-color: var(--q-success-line);
+}
+
+.alert-error {
+	background-color: var(--q-danger-bg);
+	color: var(--q-danger);
+	border-color: var(--q-danger-line);
+}
+
+/*=== Pagination */
+.pagination .item a {
+	padding: var(--q-space-1) var(--q-space-2);
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	border-radius: var(--q-radius-md);
+}
+
+.pagination .item a:hover {
+	background-color: var(--q-hover);
+	color: var(--q-ink);
+}
+
+.pagination .item.active {
+	color: var(--q-ink);
+	font-weight: 600;
+}
+
+/*=== Boxes (global view cards) */
+.box {
+	background-color: var(--q-surface);
+	border: 1px solid var(--q-line);
+	border-radius: var(--q-radius-lg);
+	overflow: hidden;
+}
+
+.box .box-title {
+	padding: var(--q-space-3) var(--q-space-4);
+	background-color: var(--q-surface);
+	color: var(--q-ink);
+	font-size: var(--q-text-md);
+	font-weight: 600;
+	border-block-end: 1px solid var(--q-line);
+}
+
+.box.category:not([data-unread="0"]) .box-title .title {
+	color: var(--q-ink);
+	font-weight: 600;
+}
+
+.box .box-content .item {
+	padding: var(--q-space-2) var(--q-space-4);
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+}
+
+.box .box-content .item:hover {
+	background-color: var(--q-hover);
+}
+
+.box.category .title:not([data-unread="0"])::after,
+.global .feed .item-title:not([data-unread="0"])::after,
+#stream.global .feed .item-title:not([data-unread="0"])::after {
+	padding: 0;
+	background-color: transparent;
+	min-width: 0;
+	color: var(--q-ink-3);
+	font-size: var(--q-text-xs);
+	font-weight: 500;
+	border-radius: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+/*=== Tree (sidebar)
+	Scrollbars are already fully driven by the --frss-scrollbar-* bridge above,
+	so there is nothing to restate here. */
+
+.tree {
+	padding-inline: var(--q-space-2);
+}
+
+.tree-folder-title {
+	margin-inline: 0;
+	padding-inline: var(--q-space-2);
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	font-weight: 500;
+	border-radius: var(--q-radius-md);
+	text-decoration: none;
+	transition: background-color var(--q-motion) var(--q-ease), color var(--q-motion) var(--q-ease);
+}
+
+.tree-folder-title:hover {
+	background-color: var(--q-hover);
+}
+
+.tree-folder-title .title {
+	color: inherit;
+}
+
+.tree-folder-title .title:hover {
+	color: var(--q-ink);
+}
+
+.tree-folder.active > .tree-folder-title,
+.tree-folder.active > .tree-folder-title .title {
+	background-color: var(--q-active);
+	color: var(--q-ink);
+	font-weight: 600;
+}
+
+.tree-folder-items > .item {
+	border-radius: var(--q-radius-md);
+	transition: background-color var(--q-motion) var(--q-ease);
+}
+
+.tree-folder-items > .item > a {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	font-weight: 400;
+	text-decoration: none;
+}
+
+.tree-folder-items .item:hover {
+	background-color: var(--q-hover);
+}
+
+.tree-folder-items > .item.active {
+	background-color: var(--q-active);
+}
+
+.tree-folder-items > .item.active > a {
+	color: var(--q-ink);
+	font-weight: 500;
+}
+
+.feed.item.empty > a {
+	color: var(--q-ink-3);
+}
+
+.feed.item.error > a,
+.feed.item.error.active > a {
+	color: var(--q-danger);
+}
+
+.feed.item.mute > a {
+	opacity: 0.6;
+}
+
+/*=== STRUCTURE */
+/*==============*/
+/*=== Header */
+.header {
+	background-color: var(--q-canvas);
+	border-block-end: 1px solid var(--q-line);
+}
+
+.header > .item.title a {
+	border-radius: var(--q-radius-md);
+	text-decoration: none;
+}
+
+.header > .item.title a:hover .logo {
+	filter: none;
+	opacity: 0.7;
+	transition: opacity var(--q-motion) var(--q-ease);
+}
+
+.header > .item.search input {
+	background-color: var(--q-surface);
+	max-width: 26rem;
+	width: 100%;
+}
+
+.header .item.configure .signin {
+	padding: var(--q-space-2) var(--q-space-3);
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	text-decoration: none;
+}
+
+/*=== Body */
+#global {
+	background-color: var(--q-canvas);
+}
+
+#stream:not(.alert-warn) {
+	background-color: var(--q-surface);
+}
+
+/*=== Aside — the sidebar reads as navigation, not as an admin panel:
+	no panel chrome, one hairline, and items that only materialise on hover. */
+
+.aside.aside_feed {
+	background-color: var(--q-canvas);
+	border-inline-end: 1px solid var(--q-line);
+}
+
+.aside_feed .configure-feeds {
+	padding: var(--q-space-3) var(--q-space-3) var(--q-space-2);
+	background-color: var(--q-canvas);
+	display: flex;
+	gap: var(--q-space-2);
+}
+
+.aside_feed .configure-feeds #btn-subscription {
+	flex: 1;
+	text-align: center;
+}
+
+/* These two are laid out with a gap, so opt them out of the .stick join. */
+.aside_feed .configure-feeds > .btn:not(:first-child) {
+	margin-inline-start: 0;
+	border-start-start-radius: var(--q-radius-md);
+	border-end-start-radius: var(--q-radius-md);
+}
+
+/* The category chevron is a real control: it dims at rest but never disappears,
+   so that expandability stays discoverable and the target stays visible when
+   reached with the keyboard. */
+
+.aside_feed .tree-folder-title button.dropdown-toggle {
+	opacity: 0.45;
+	transition: opacity var(--q-motion) var(--q-ease);
+}
+
+.aside_feed .tree-folder-title:hover button.dropdown-toggle,
+.aside_feed .tree-folder-title:focus-within button.dropdown-toggle,
+.tree-folder.active > .tree-folder-title button.dropdown-toggle {
+	opacity: 1;
+}
+
+/*=== Unread counters — a plain tabular number, never a badge. */
+.aside .unread-count {
+	padding: 0;
+	background-color: transparent;
+	min-width: 0;
+	color: var(--q-ink-3);
+	font-size: var(--q-text-xs);
+	font-weight: 500;
+	border: 0;
+	border-radius: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.aside .feed.active .unread-count,
+.aside .category.active > .tree-folder-title > .unread-count {
+	color: var(--q-ink);
+	font-weight: 600;
+	border: 0;
+}
+
+.aside .feed .item-title:not([data-unread="0"]) {
+	font-weight: 500;
+}
+
+/*=== Nav menu (the toolbar above the stream) */
+.nav_menu {
+	background-color: var(--q-surface);
+	border-block-end: 1px solid var(--q-line);
+}
+
+.nav_menu .btn {
+	background-color: transparent;
+	border-color: transparent;
+}
+
+.nav_menu .btn:hover {
+	background-color: var(--q-hover);
+	border-color: transparent;
+}
+
+.nav_menu .btn.active,
+.nav_menu .btn:active,
+.nav_menu .dropdown-target:target ~ .btn.dropdown-toggle {
+	background-color: var(--q-accent);
+	color: var(--q-ink-on-accent);
+	border-color: var(--q-accent);
+}
+
+.nav_menu .group {
+	margin-inline: var(--q-space-1);
+}
+
+/* The sidebar toggle is rendered by the views with the shared "category"
+   glyph, which reads as "browse categories" rather than "show / hide the
+   sidebar". Swapping the image in CSS keeps the promise that this theme
+   changes no view: `content` replaces the source of the `<img>`, and the
+   `img.icon` tone filter still applies to the replacement. */
+
+#nav_menu_toggle_aside .btn > img.icon {
+	content: url("icons/panel-left.svg");
+}
+
+/* "Mark all as read" and its caret read as one split button. */
+.nav_menu #nav_menu_read_all .read_all,
+.nav_menu #nav_menu_read_all #nav_menu_read > .btn {
+	background-color: var(--q-surface);
+	border-color: var(--q-line-strong);
+}
+
+.nav_menu #nav_menu_read_all .read_all:hover,
+.nav_menu #nav_menu_read_all #nav_menu_read > .btn:hover {
+	background-color: var(--q-hover);
+	border-color: var(--q-ink-3);
+}
+
+#nav_menu_read_all .read_all {
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+
+#nav_menu_read_all #nav_menu_read > .btn {
+	margin-inline-start: -1px;
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+
+/*=== Prompt (login / register, centred card) */
+.prompt {
+	margin-block: var(--q-space-7);
+	padding: var(--q-space-6);
+	background-color: var(--q-surface);
+	max-width: 26rem;
+	border: 1px solid var(--q-line);
+	border-radius: var(--q-radius-lg);
+	box-shadow: var(--q-shadow-sm);
+}
+
+.prompt .form-group .group-name {
+	float: none;
+	width: auto;
+	text-align: start;
+}
+
+.prompt .form-group .group-controls {
+	margin: 0;
+}
+
+/*=== New article notification */
+#new-article > a {
+	background-color: var(--q-surface-2);
+	color: var(--q-ink);
+	font-size: var(--q-text-sm);
+	font-weight: 500;
+	border-block-end: 1px solid var(--q-line);
+	text-align: center;
+	text-decoration: none;
+}
+
+#new-article > a:hover {
+	background-color: var(--q-hover);
+}
+
+/*=== Transition (day / feed separators) — a quiet sticky label */
+.transition {
+	padding: var(--q-space-5) var(--q-space-4) var(--q-space-2);
+	background-color: var(--q-surface);
+	color: var(--q-ink-3);
+	font-size: var(--q-text-xs);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	position: sticky;
+	top: 0;
+	z-index: 20;
+}
+
+.transition span {
+	background-color: transparent;
+}
+
+.transition .name {
+	color: var(--q-ink-3);
+	font-weight: 400;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+/*=== ARTICLES */
+/*=============*/
+/*
+	The list is the core of the product, so the state model is carried by
+	typography rather than by fills:
+	  read       — muted title, regular weight
+	  unread     — full-ink title, semibold
+	  favorite   — filled star glyph (the icon set draws filled vs. outline)
+	  hovered    — surface lifts one step
+	  current    — surface lifts two steps + a 2px leading rule
+	Every `.flux` carries a transparent leading border so that turning it on
+	for the current row costs no reflow.
+*/
+
+.flux {
+	background-color: var(--q-surface);
+	border-block-end: 1px solid var(--q-line);
+	border-inline-start: 2px solid transparent;
+	transition: background-color var(--q-motion) var(--q-ease);
+}
+
+.flux .flux_header {
+	background-color: transparent;
+}
+
+.flux .flux_header:hover {
+	background-color: var(--q-hover);
+}
+
+.flux.not_read {
+	background-color: var(--q-surface);
+}
+
+.flux.favorite {
+	background-color: var(--q-surface);
+}
+
+.flux.current,
+.flux.current .flux_header,
+.flux.current > .flux_header:hover {
+	background-color: var(--q-active);
+}
+
+.flux.current {
+	border-inline-start-color: var(--q-accent);
+}
+
+/*=== Article row typography */
+.flux .flux_header .item .title {
+	color: var(--q-ink-3);
+	font-size: var(--q-text-md);
+	font-weight: 400;
+	letter-spacing: -0.004em;
+}
+
+.flux.not_read .item .title,
+.flux.current .item .title {
+	color: var(--q-ink);
+	font-weight: 600;
+}
+
+.flux .flux_header .item .title .author {
+	color: var(--q-ink-3);
+	font-size: var(--q-text-sm);
+	font-weight: 400;
+}
+
+.flux .flux_header .item .summary {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	font-weight: 400;
+}
+
+.flux .flux_header .item.website .websitename {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+}
+
+.flux .item .date,
+.flux .flux_header .date {
+	color: var(--q-ink-3);
+	font-size: var(--q-text-xs);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/*=== Row actions — present but silent until the row is engaged.
+	Gated on a real hovering pointer: on touch there is no hover state to
+	recover from, so the actions stay at full strength. */
+
+@media (hover: hover) and (pointer: fine) {
+	.flux .flux_header .item.manage .item-element img.icon,
+	.flux .flux_header .item.labels .dropdown-toggle img.icon,
+	.flux .flux_header .item.share .dropdown-toggle img.icon,
+	.flux .flux_header .item.link .item-element img.icon {
+		opacity: var(--q-icon-idle-opacity);
+		transition: opacity var(--q-motion) var(--q-ease);
+	}
+
+	.flux:hover .flux_header .item img.icon,
+	.flux.current .flux_header .item img.icon,
+	.flux .flux_header .item:focus-within img.icon,
+	.flux .flux_header .item .item-element:hover img.icon,
+	.flux.not_read .flux_header .item.manage .read img.icon,
+	.flux.favorite .flux_header .item.manage .bookmark img.icon {
+		opacity: 1;
+	}
+}
+
+.flux.favorite .flux_header .item.manage .bookmark img.icon {
+	filter: brightness(0) var(--q-icon-tone-strong);
+}
+
+/* Feed favicons keep their own colours — the only chroma in the shell —
+   so the base rule that greys them out on hover is reverted. */
+
+.website a:hover .favicon,
+a.website:hover .favicon {
+	filter: none;
+}
+
+/*=== Expanded article content */
+.flux_content {
+	background-color: var(--q-surface);
+}
+
+.content > header {
+	color: var(--q-ink-3);
+}
+
+.content h1.title > a {
+	color: var(--q-ink);
+	font-family: var(--q-font-ui);
+	font-size: var(--q-text-2xl);
+	font-weight: 650;
+	letter-spacing: -0.018em;
+	line-height: 1.22;
+	text-decoration: none;
+}
+
+.content h1.title > a:hover {
+	text-decoration: underline;
+	text-decoration-color: var(--q-line-strong);
+}
+
+.content .website a {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.content .subtitle,
+.content .subtitle .date {
+	color: var(--q-ink-3);
+	font-size: var(--q-text-sm);
+}
+
+/* The reading plane is the one place the theme turns editorial. Swap
+   --q-font-reading for var(--q-font-ui) to bring it back to the UI face. */
+
+.content .text {
+	color: var(--q-ink);
+	font-family: var(--q-font-reading);
+	font-size: var(--q-text-xl);
+	line-height: var(--q-leading-reading);
+}
+
+.content .text a {
+	color: var(--q-ink);
+	text-decoration: underline;
+	text-decoration-color: var(--q-line-strong);
+}
+
+.content .text a:hover {
+	text-decoration-color: currentcolor;
+}
+
+.content .text h1,
+.content .text h2,
+.content .text h3,
+.content .text h4 {
+	margin-block: var(--q-space-5) var(--q-space-2);
+	font-family: var(--q-font-ui);
+}
+
+.content .text img,
+.content .text video,
+.content .text iframe {
+	max-width: 100%;
+	border-radius: var(--q-radius-md);
+}
+
+.content blockquote {
+	margin-inline: 0;
+	padding-inline-start: var(--q-space-4);
+	color: var(--q-ink-2);
+	border: 0;
+	border-inline-start: 2px solid var(--q-line-strong);
+	font-style: normal;
+}
+
+.content blockquote p {
+	color: inherit;
+}
+
+.content hr {
+	border-block-start: 1px solid var(--q-line);
+}
+
+.content pre {
+	background-color: var(--q-surface-2);
+	color: var(--q-ink);
+	font-family: var(--q-font-mono);
+	font-size: var(--q-text-sm);
+	border: 1px solid var(--q-line);
+	border-radius: var(--q-radius-md);
+	line-height: 1.55;
+}
+
+.content code {
+	background-color: var(--q-surface-2);
+	color: var(--q-ink);
+	font-family: var(--q-font-mono);
+	font-size: 0.9em;
+	border: 1px solid var(--q-line);
+	border-radius: var(--q-radius-sm);
+}
+
+.content pre code {
+	background-color: transparent;
+	border: 0;
+}
+
+.content > footer .subtitle {
+	border-block-start: 1px solid var(--q-line);
+}
+
+.content .list-tags .item.tag a.link-tag {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	text-decoration: none;
+}
+
+.content .list-tags .item.tag a.link-tag:hover {
+	color: var(--q-ink);
+	text-decoration: underline;
+}
+
+.flux .bottom {
+	background-color: var(--q-surface-2);
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	border-block-start: 1px solid var(--q-line);
+}
+
+/*=== Stream footer */
+#stream-footer {
+	border-block-start: 1px solid var(--q-line);
+}
+
+#bigMarkAsRead {
+	color: var(--q-ink-3);
+	transition: color var(--q-motion) var(--q-ease);
+}
+
+#bigMarkAsRead:hover {
+	color: var(--q-ink);
+}
+
+#bigMarkAsRead .bigTick {
+	color: var(--q-ink-3);
+	line-height: 1;
+	transition: color var(--q-motion) var(--q-ease);
+}
+
+#bigMarkAsRead:hover .bigTick {
+	color: var(--q-accent);
+}
+
+/*=== Notifications */
+.notification {
+	padding-block: var(--q-space-3);
+	background-color: var(--q-surface);
+	max-width: 34rem;
+	margin-inline: auto;
+	color: var(--q-ink);
+	font-size: var(--q-text-md);
+	font-weight: 500;
+	border: 1px solid var(--q-line-strong);
+	border-radius: var(--q-radius-lg);
+	box-shadow: var(--q-shadow-lg);
+	line-height: var(--q-leading-normal);
+}
+
+.notification.good {
+	background-color: var(--q-success-bg);
+	color: var(--q-success);
+	border-color: var(--q-success-line);
+}
+
+.notification.bad {
+	background-color: var(--q-danger-bg);
+	color: var(--q-danger);
+	border-color: var(--q-danger-line);
+}
+
+.notification .close {
+	border-start-end-radius: var(--q-radius-lg);
+	border-end-end-radius: var(--q-radius-lg);
+}
+
+.notification .close:hover {
+	background-color: var(--frss-darken-background-hover-transparent);
+}
+
+.notification#actualizeProgress {
+	background-color: var(--q-surface);
+	color: var(--q-ink);
+	border-color: var(--q-line-strong);
+}
+
+/*=== Panels, slider, popup */
+#panel,
+#popup-content,
+#slider {
+	background-color: var(--q-surface);
+}
+
+#slider {
+	border-inline-start: 1px solid var(--q-line);
+}
+
+#slider.active:target {
+	box-shadow: var(--q-shadow-lg);
+}
+
+/*=== Article navigation buttons */
+#nav_entries {
+	background-color: var(--q-canvas);
+	border-block-start: 1px solid var(--q-line);
+	border-inline-end: 1px solid var(--q-line);
+}
+
+#nav_entries button {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+}
+
+#nav_entries button:hover {
+	background-color: var(--q-hover);
+	color: var(--q-ink);
+}
+
+/*=== READER VIEW */
+/*================*/
+#stream.reader .flux {
+	background-color: var(--q-surface);
+	border-inline-start-width: 0;
+}
+
+#stream.reader .flux .flux_content {
+	background-color: var(--q-surface);
+}
+
+#stream.reader .flux .author {
+	color: var(--q-ink-3);
+	font-size: var(--q-text-sm);
+}
+
+/*=== STATISTICS & LOGS */
+/*======================*/
+.stat > table th {
+	color: var(--q-ink-2);
+}
+
+.stat tr:hover {
+	background-color: var(--q-hover);
+}
+
+#loglist td {
+	font-family: var(--q-font-mono);
+	font-size: var(--q-text-sm);
+}
+
+.log-level {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-xs);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+/*=== DIVERS */
+/*===========*/
+.theme-preview-list {
+	border: 1px solid var(--q-line);
+	border-radius: var(--q-radius-lg);
+	overflow: hidden;
+}
+
+.theme-preview-list .properties {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-sm);
+	border-block-start: 1px solid var(--q-line);
+}
+
+.deprecated {
+	color: var(--q-danger);
+}
+
+.form-group .group-name {
+	color: var(--q-ink-2);
+	font-size: var(--q-text-md);
+	font-weight: 500;
+}
+
+.help {
+	color: var(--q-ink-3);
+	font-size: var(--q-text-sm);
+}
+
+.form-group.form-actions {
+	background-color: var(--frss-background-color-transparent);
+	border-block-start: 1px solid var(--q-line);
+	backdrop-filter: blur(8px);
+}
+
+.post {
+	color: var(--q-ink);
+	font-size: var(--q-text-md);
+}
+
+/*=== TABLET */
+/*===========*/
+
+@media (max-width: 1180px) {
+	:root {
+		--width-aside: 240px;
+		--frss-padding-flux-items: var(--q-space-2);
+	}
+
+	.content header,
+	.content .text,
+	.content footer {
+		padding-inline: var(--q-space-6);
+	}
+}
+
+/*=== MOBILE
+	The structural work (drawer, scrim, grid reflow of the article row) already
+	lives in frss.css; this block is about touch ergonomics and density —
+	44px targets, a larger reading size, and a sidebar that reads as a sheet. */
+/*==========*/
+
+@media (max-width: 840px) {
+	.header {
+		border-block-end: 1px solid var(--q-line);
+	}
+
+	.aside.aside_feed {
+		background-color: var(--q-surface);
+		border-inline-end: 0;
+		box-shadow: var(--q-shadow-lg);
+	}
+
+	.aside .toggle_aside,
+	#slider .toggle_aside,
+	.dropdown-menu .toggle_aside,
+	#overlay .close {
+		background-color: var(--q-surface);
+		color: var(--q-ink-2);
+		border-block-end: 1px solid var(--q-line);
+	}
+
+	.tree-folder-title,
+	.tree-folder-items > .item > a,
+	.nav-list .item > a {
+		min-height: 2.75rem;
+		line-height: 1.75rem;
+	}
+
+	.flux .flux_header .item.manage .item-element,
+	.flux .flux_header .item.link .item-element,
+	.flux .flux_header .item.share .dropdown-toggle,
+	.flux .flux_header .item.labels .dropdown-toggle {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.flux .flux_header .item .title {
+		font-size: var(--q-text-md);
+		white-space: normal;
+	}
+
+	.content .text {
+		font-size: var(--q-text-lg);
+	}
+
+	.content h1.title > a {
+		font-size: 1.25rem;
+	}
+
+	.transition {
+		padding-inline: var(--q-space-3);
+	}
+
+	.notification {
+		max-width: none;
+		border-radius: 0;
+		border-inline: 0;
+		border-block-start: 0;
+	}
+
+	.dropdown-menu {
+		border-radius: var(--q-radius-lg);
+	}
+
+	.dropdown-target:target ~ .dropdown-toggle::after {
+		background-color: var(--q-surface);
+	}
+
+	.configure .dropdown .dropdown-menu {
+		border-radius: 0;
+		box-shadow: var(--q-shadow-lg);
+	}
+
+	#nav_entries {
+		background-color: var(--q-canvas);
+		border-inline-end: 0;
+	}
+
+	#nav_entries button {
+		min-height: 2.75rem;
+	}
+
+	.prompt {
+		margin-block: var(--q-space-4);
+		padding: var(--q-space-4);
+	}
+}
+
+/*=== REDUCED MOTION */
+/*===================*/
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--q-motion: 0ms;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/*=== PRINT */
+/*==========*/
+
+@media print {
+	/* Restated at the specificity of the rules that set the flex `display`
+	   above, which come later in the cascade than the base theme's own print
+	   rule and would otherwise keep the toggles on the page. */
+
+	.btn.dropdown-toggle,
+	.dropdown-toggle:not(.btn) {
+		display: none;
+	}
+
+	.content .text {
+		color: #000;
+		font-size: 11pt;
+	}
+
+	.flux {
+		border-inline-start-width: 0;
+		border-block-end: 1px solid #ccc;
+	}
+}

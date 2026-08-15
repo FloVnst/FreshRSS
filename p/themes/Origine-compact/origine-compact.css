@@ -61,7 +61,7 @@
 }
 
 /*=== Aside main page (categories) */
-.aside.aside_feed .category .title:not([data-unread="0"])::after,
+.aside.aside_feed .tree-folder-title > .unread-count,
 .global .box.category .title:not([data-unread="0"])::after {
 	font-size: 0.8rem;
 }
@@ -70,7 +70,7 @@
 	margin-top: 0.125rem;
 }
 
-.aside.aside_feed .feed .item-title:not([data-unread="0"])::after {
+.aside.aside_feed .feed .item-title > .unread-count {
 	font-size: 0.7rem;
 }
 

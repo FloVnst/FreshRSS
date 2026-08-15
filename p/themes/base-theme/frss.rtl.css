@@ -1243,16 +1243,21 @@ li.drag-hover {
 	transition: max-height .3s linear;
 }
 
+/* Sidebar rows are flex lines: the title takes the free space and the unread
+   counter is pushed to the end of the row by `space-between`. */
+
 .tree-folder-title {
-	display: block;
 	padding-top: var(--frss-padding-top-bottom);
 	padding-bottom: var(--frss-padding-top-bottom);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
 }
 
 .tree-folder-title .title {
-	display: inline-block;
-	width: 100%;
-	vertical-align: middle;
+	flex: 1;
+	min-width: 0;
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
@@ -1264,11 +1269,19 @@ li.drag-hover {
 }
 
 .tree-folder-items > .item > .item-title {
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
 	vertical-align: middle;
 	width: calc(100% - 2.5rem);
-	overflow: hidden;
 	white-space: nowrap;
+}
+
+.tree-folder-items > .item > .item-title > .title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
@@ -1359,14 +1372,6 @@ input[type="search"] {
 }
 
 /*=== Aside main page */
-.aside_feed .category .title {
-	width: calc(100% - 35px);
-}
-
-.aside_feed .category .title:not([data-unread="0"]) {
-	width: calc(100% - 75px);
-}
-
 .aside_feed .tree-folder.category .tree-folder-title .title.error .icon {
 	margin: 0 0.5rem;
 	padding: 0;
@@ -1385,6 +1390,7 @@ input[type="search"] {
 
 .aside_feed .tree-folder-items .feed .favicon {
 	padding: 0;
+	flex: 0 0 auto;
 }
 
 .aside_feed .tree-folder-items:not(.active) {
@@ -2298,19 +2304,17 @@ html.slider-active {
 }
 
 .aside .feed .item-title {
-	padding: var(--frss-padding-top-bottom) 0 var(--frss-padding-top-bottom) 3.5rem;
+	padding: var(--frss-padding-top-bottom) 0 var(--frss-padding-top-bottom) 0.75rem;
 }
 
-.aside .category .tree-folder-title .title:not([data-unread="0"])::after,
-.aside .feed .item-title:not([data-unread="0"])::after {
-	margin: var(--frss-padding-top-bottom) 0 0 0;
+/*=== Unread counter of a sidebar row
+	Rendered by the view as the last child of the row link, so the flex line of
+	the row places it: no absolute positioning, no space reserved in advance. */
+
+.aside .unread-count {
 	padding: 0.25rem 0.5rem;
 	min-width: 2rem;
-	display: block;
-	content: attr(data-unread);
-	position: absolute;
-	top: 0;
-	left: 0.75rem;
+	flex: 0 0 auto;
 	text-align: center;
 	font-size: 0.9rem;
 	border-radius: 0.75rem;
@@ -2318,16 +2322,20 @@ html.slider-active {
 	font-weight: initial;
 }
 
-/* Faint dot shown in place of the count badge when [data-unread-hide] is present */
-.aside .category .tree-folder-title .title[data-unread-hide]:not([data-unread="0"])::after,
-.aside .feed .item-title[data-unread-hide]:not([data-unread="0"])::after {
-	content: "·";
-	opacity: 0.5;
-	pointer-events: none;
+/* `data-unread` is carried by the row link for feeds and labels, and by the
+   inner title for categories: the counter sits next to whichever holds it. */
+
+.aside .item-title[data-unread="0"] > .unread-count,
+.aside .title[data-unread="0"] + .unread-count {
+	display: none;
 }
 
-.aside .category .title:not([data-unread="0"])::after {
-	margin: calc(0.125rem + var(--frss-padding-top-bottom)) 0 0 0;
+/* The counter is a placeholder dot when [data-unread-hide] is present, i.e.
+   when the user asked not to see the counts. */
+
+.aside [data-unread-hide] .unread-count {
+	opacity: 0.5;
+	pointer-events: none;
 }
 
 .global .box.category .title:not([data-unread="0"])::after {
@@ -2362,10 +2370,6 @@ html.slider-active {
 	font-weight: initial;
 }
 
-.feed .item-title:not([data-unread="0"])::after {
-	margin: 1em 0 0 0;
-}
-
 #stream.global .feed {
 	position: relative;
 }
@@ -2387,7 +2391,7 @@ html.slider-active {
 	text-indent: 0;
 }
 
-.feed.active .item-title:not([data-unread="0"])::after {
+.aside .feed.active .unread-count {
 	color: var(--frss-font-color-light);
 	border: 1px solid var(--frss-border-color);
 	font-weight: bold;
@@ -2395,7 +2399,6 @@ html.slider-active {
 
 .feed .item-title:not([data-unread="0"]) {
 	font-weight: bold;
-	width: calc(100% - 6rem);
 }
 
 .state_unread .category:not(.active)[data-unread="0"],
@@ -2580,14 +2583,10 @@ html.slider-active {
 
 	.aside .feed .item-title {
 		padding-right: 0.75rem;
-		padding-left: 4rem;
-		display: block;
+		padding-left: 1rem;
+		display: flex;
 		width: 100%;
 		box-sizing: border-box;
-	}
-
-	.aside .feed .item-title[data-unread="0"] {
-		padding-left: 1rem;
 	}
 
 	.flux .flux_header.has-thumbnail.has-summary {

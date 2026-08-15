@@ -846,13 +846,12 @@ main.post .drop-section li.item.feed a:hover .icon {
 }
 
 .aside_feed {
-	.category .title:not([data-unread="0"])::after {
-		margin: 0.5rem 0 0 0;
+	.tree-folder-title > .unread-count {
 		background-color: var(--color-background-nav-darker);
 		color: var(--color-text-light);
 	}
 
-	.feed .item-title:not([data-unread="0"])::after {
+	.feed .item-title > .unread-count {
 		background-color: var(--color-background-nav);
 		color: var(--color-text-light);
 	}

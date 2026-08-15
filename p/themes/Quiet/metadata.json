@@ -1,0 +1,8 @@
+{
+	"name": "Quiet",
+	"author": "Florian Vaneste",
+	"description": "A calm, near-monochrome reading theme. Hierarchy through space and type, chroma reserved for favicons and meaning.",
+	"version": 1.0,
+	"files": ["_frss.css", "quiet.css"],
+	"theme-color": {"dark": "#0d0e0f", "light": "#f7f7f6"}
+}
