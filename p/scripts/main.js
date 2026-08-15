@@ -104,6 +104,23 @@ function incLabel(p, inc, spaceAfter) {
 	return i > 0 ? ((spaceAfter ? '' : ' ') + '(' + numberFormat(i) + ')' + (spaceAfter ? ' ' : '')) : '';
 }
 
+// Writes an unread count on a sidebar row title (`.title` of a category, or the
+// `.item-title` of a feed or a label). The `data-unread` attribute is what the
+// CSS and the keyboard navigation filter on; the `.unread-count` span next to
+// the title is what the user reads. The span is left alone when the user asked
+// not to see the counts: it then holds a placeholder dot, not a number.
+function setUnreadCount(title, unreads) {
+	if (!title) {
+		return;
+	}
+	title.setAttribute('data-unread', numberFormat(unreads));
+	const row = title.closest('.tree-folder-title, .item-title') || title;
+	const count = row.querySelector(':scope > .unread-count');
+	if (count && !title.closest('[data-unread-hide]')) {
+		count.textContent = numberFormat(unreads);
+	}
+}
+
 function incUnreadsFeed(article, feed_id, nb) {
 	// Update unread: feed
 	let elem = document.getElementById(feed_id);
@@ -111,10 +128,7 @@ function incUnreadsFeed(article, feed_id, nb) {
 	const feed_priority = elem ? str2int(elem.getAttribute('data-priority')) : 0;
 	if (elem) {
 		elem.setAttribute('data-unread', feed_unreads + nb);
-		elem = elem.querySelector('.item-title');
-		if (elem) {
-			elem.setAttribute('data-unread', numberFormat(feed_unreads + nb));
-		}
+		setUnreadCount(elem.querySelector('.item-title'), feed_unreads + nb);
 	}
 
 	// Update unread: category
@@ -123,18 +137,15 @@ function incUnreadsFeed(article, feed_id, nb) {
 	if (elem) {
 		feed_unreads = str2int(elem.getAttribute('data-unread'));
 		elem.setAttribute('data-unread', feed_unreads + nb);
-		elem = elem.querySelector('.title');
-		if (elem) {
-			elem.setAttribute('data-unread', numberFormat(feed_unreads + nb));
-		}
+		setUnreadCount(elem.querySelector('.title'), feed_unreads + nb);
 	}
 
 	// Update unread: all
 	if (feed_priority > 0) {
 		elem = document.querySelector('#aside_feed .all .title');
 		if (elem) {
-			feed_unreads = elem ? str2int(elem.getAttribute('data-unread')) : 0;
-			elem.setAttribute('data-unread', numberFormat(feed_unreads + nb));
+			feed_unreads = str2int(elem.getAttribute('data-unread'));
+			setUnreadCount(elem, feed_unreads + nb);
 		}
 	}
 
@@ -142,8 +153,8 @@ function incUnreadsFeed(article, feed_id, nb) {
 	if (feed_priority >= 20) {
 		elem = document.querySelector('#aside_feed .important .title');
 		if (elem) {
-			feed_unreads = elem ? str2int(elem.getAttribute('data-unread')) : 0;
-			elem.setAttribute('data-unread', numberFormat(feed_unreads + nb));
+			feed_unreads = str2int(elem.getAttribute('data-unread'));
+			setUnreadCount(elem, feed_unreads + nb);
 		}
 	}
 
@@ -151,8 +162,8 @@ function incUnreadsFeed(article, feed_id, nb) {
 	if (article && article.closest('div').classList.contains('favorite')) {
 		elem = document.querySelector('#aside_feed .favorites .title');
 		if (elem) {
-			feed_unreads = elem ? str2int(elem.getAttribute('data-unread')) : 0;
-			elem.setAttribute('data-unread', numberFormat(feed_unreads + nb));
+			feed_unreads = str2int(elem.getAttribute('data-unread'));
+			setUnreadCount(elem, feed_unreads + nb);
 		}
 	}
 
@@ -186,12 +197,12 @@ function incUnreadsTag(tag_id, nb) {
 	if (t) {
 		const unreads = str2int(t.getAttribute('data-unread'));
 		t.setAttribute('data-unread', unreads + nb);
-		t.querySelector('.item-title').setAttribute('data-unread', numberFormat(unreads + nb));
+		setUnreadCount(t.querySelector('.item-title'), unreads + nb);
 	}
 	t = document.querySelector('.category.tags .title');
 	if (t) {
 		const unreads = str2int(t.getAttribute('data-unread'));
-		t.setAttribute('data-unread', numberFormat(unreads + nb));
+		setUnreadCount(t, unreads + nb);
 	}
 }
 
@@ -431,9 +442,8 @@ function mark_favorite(div) {
 
 		if (div.classList.contains('not_read')) {
 			const elem = document.querySelector('#aside_feed .favorites .title');
-			const feed_unreads = elem ? str2int(elem.getAttribute('data-unread')) : 0;
 			if (elem) {
-				elem.setAttribute('data-unread', numberFormat(feed_unreads + inc));
+				setUnreadCount(elem, str2int(elem.getAttribute('data-unread')) + inc);
 			}
 		}
 
@@ -2148,14 +2158,14 @@ function refreshUnreads() {
 			const tag = document.getElementById('t_' + tag_id);
 			if (tag) {
 				tag.setAttribute('data-unread', nbUnreads);
-				tag.querySelector('.item-title').setAttribute('data-unread', numberFormat(nbUnreads));
+				setUnreadCount(tag.querySelector('.item-title'), nbUnreads);
 			}
 		});
 
 		const tags = document.querySelector('.category.tags');
 		if (tags) {
 			tags.setAttribute('data-unread', nbUnreadTags);
-			tags.querySelector('.title').setAttribute('data-unread', numberFormat(nbUnreadTags));
+			setUnreadCount(tags.querySelector('.title'), nbUnreadTags);
 		}
 
 		const nb_unreads = title ? str2int(title.getAttribute('data-unread')) : 0;

@@ -615,21 +615,20 @@ kbd {
 }
 
 /*=== Aside main page (categories) */
-.aside_feed .category .title:not([data-unread="0"])::after {
+.aside_feed .tree-folder-title > .unread-count {
 	padding: 0 10px;
 	line-height: 1.5;
 }
 
-.aside.aside_feed .category .title:not([data-unread="0"])::after,
-.aside.aside_feed .feed .item-title:not([data-unread="0"])::after,
+.aside.aside_feed .unread-count,
 .global .box.category .title:not([data-unread="0"])::after,
 .global .feed .item-title:not([data-unread="0"])::after {
 	background-color: var(--background-color-dark);
 	color: var(--font-color-middle);
 }
 
-.aside.aside_feed .category:hover .title:not([data-unread="0"])::after,
-.aside.aside_feed .feed:hover .item-title:not([data-unread="0"])::after {
+.aside.aside_feed .category:hover > .tree-folder-title > .unread-count,
+.aside.aside_feed .feed:hover .item-title > .unread-count {
 	color: var(--font-color-light);
 }
 

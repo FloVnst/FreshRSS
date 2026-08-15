@@ -222,17 +222,7 @@
 }
 
 /*=== Aside main page (categories) */
-.aside_feed .tree-folder-title > .title:not([data-unread="0"]) {
-	width: calc(100% - 35px - 35px);
-}
-
-.aside.aside_feed .category .title:not([data-unread="0"])::after {
-	margin: 0.75rem 0 0 0;
-	background-color: var(--sid-pills);
-}
-
-.aside.aside_feed .feed .item-title:not([data-unread="0"])::after {
-	margin: 0.5em 0 0 0;
+.aside.aside_feed .unread-count {
 	background-color: var(--sid-pills);
 }
 

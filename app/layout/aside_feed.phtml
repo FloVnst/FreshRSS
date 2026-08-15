@@ -24,6 +24,20 @@
 
 	$hideSucGlobal = FreshRSS_Context::userConf()->show_unread_count !== 'all' ? ' data-unread-hide="1"' : '';
 	$hideSucImportant = FreshRSS_Context::userConf()->show_unread_count !== 'none' ? '' : ' data-unread-hide="1"';
+
+	/**
+	 * Unread counter of a sidebar row, as the last child of the row link.
+	 * The row keeps its `data-unread` attribute: the counter is what is read,
+	 * the attribute is what the CSS and the keyboard navigation filter on.
+	 * When the user asked not to see the counts, a decorative dot stands in for
+	 * the number, which is then never written to the page.
+	 */
+	$unreadCount = static function (string $formatted, string $hideSuc): string {
+		if ($hideSuc !== '') {
+			return '<span class="unread-count" aria-hidden="true">·</span>';
+		}
+		return '<span class="unread-count">' . $formatted . '</span>';
+	};
 ?>
 <nav class="nav aside aside_feed<?= $class ?>" id="aside_feed">
 	<a class="toggle_aside" href="#close"><?= _i('close') ?></a>
@@ -44,7 +58,7 @@
 			<a class="tree-folder-title" data-unread="<?= format_number(FreshRSS_Context::$total_unread) ?>"<?=
 				$hideSucGlobal ?> href="<?= _url('index', $actual_view) . $state_filter_manual ?>">
 				<?= _i('all') ?><span class="title" data-unread="<?= format_number(FreshRSS_Context::$total_unread) ?>"<?=
-					$hideSucGlobal ?>><?= _t('index.menu.main_stream') ?></span>
+					$hideSucGlobal ?>><?= _t('index.menu.main_stream') ?></span><?= $unreadCount(format_number(FreshRSS_Context::$total_unread), $hideSucGlobal) ?>
 			</a>
 		</li>
 
@@ -52,7 +66,7 @@
 			<a class="tree-folder-title" data-unread="<?= format_number(FreshRSS_Context::$total_important_unread) ?>"<?=
 				$hideSucImportant ?> href="<?= _url('index', $actual_view, 'get', 'i') . $state_filter_manual ?>">
 				<?= _i('important') ?><span class="title" data-unread="<?= format_number(FreshRSS_Context::$total_important_unread) ?>"<?=
-					$hideSucImportant ?>><?= _t('index.menu.important') ?></span>
+					$hideSucImportant ?>><?= _t('index.menu.important') ?></span><?= $unreadCount(format_number(FreshRSS_Context::$total_important_unread), $hideSucImportant) ?>
 			</a>
 		</li>
 
@@ -60,7 +74,8 @@
 			<a class="tree-folder-title" data-unread="<?= format_number(FreshRSS_Context::$total_starred['unread']) ?>"<?=
 				$hideSucGlobal ?> href="<?= _url('index', $actual_view, 'get', 's') . $state_filter_manual ?>">
 				<?= _i('starred') ?><span class="title" data-unread="<?= format_number(FreshRSS_Context::$total_starred['unread']) ?>"<?=
-					$hideSucGlobal ?>><?= _t('index.menu.favorites', format_number(FreshRSS_Context::$total_starred['all'])) ?></span>
+					$hideSucGlobal ?>><?= _t('index.menu.favorites', format_number(FreshRSS_Context::$total_starred['all'])) ?></span><?=
+					$unreadCount(format_number(FreshRSS_Context::$total_starred['unread']), $hideSucGlobal) ?>
 			</a>
 		</li>
 
@@ -71,7 +86,8 @@
 		<li id="tags" class="tree-folder category tags<?= $t_active ? ' active' : '' ?>" data-unread="<?= format_number($this->nbUnreadTags) ?>"<?= $hideSucGlobal ?>>
 			<a href="<?= _url('index', $actual_view, 'get', 'T') . $state_filter_manual ?>" class="tree-folder-title">
 				<button class="dropdown-toggle" title="<?= _t('sub.category.expand') ?>"><?= _i($t_show ? 'up' : 'down') ?></button><span class="title" title="<?=
-					_t('sub.category.open') ?>" data-unread="<?= format_number($this->nbUnreadTags) ?>"<?= $hideSucGlobal ?>><?= _t('index.menu.mylabels') ?></span>
+					_t('sub.category.open') ?>" data-unread="<?= format_number($this->nbUnreadTags) ?>"<?= $hideSucGlobal ?>><?= _t('index.menu.mylabels') ?></span><?=
+					$unreadCount(format_number($this->nbUnreadTags), $hideSucGlobal) ?>
 			</a>
 			<ul class="tree-folder-items<?= $t_show ? ' active' : '' ?>">
 				<?php
@@ -89,7 +105,8 @@
 						<div class="no-dropdown-toggle"></div>
 					<?php } ?>
 					<a class="item-title" data-unread="<?= format_number($tag->nbUnread()) ?>"<?= $hideSucGlobal ?> href="<?=
-						_url('index', $actual_view, 'get', 't_' . $tag->id()) . $state_filter_manual ?>"><?= _i('label') ?> <?= $tag->name() ?></a>
+						_url('index', $actual_view, 'get', 't_' . $tag->id()) . $state_filter_manual ?>"><?= _i('label')
+						?><span class="title"><?= $tag->name() ?></span><?= $unreadCount(format_number($tag->nbUnread()), $hideSucGlobal) ?></a>
 				</li>
 				<?php endforeach; ?>
 			</ul>
@@ -118,7 +135,7 @@
 					$cat->hasFeedsWithError() || $cat->inError() ? ' error' : ''
 					?>" data-unread="<?= format_number($cat->nbNotRead()) ?>"<?= $hideSucCat ?>><?=
 					$cat->name() ?><?= $cat->kind() === FreshRSS_Category::KIND_DYNAMIC_OPML ? ' ' . _i('opml-dyn') : ''
-				?></span>
+				?></span><?= $unreadCount(format_number($cat->nbNotRead()), $hideSucCat) ?>
 			</a>
 
 			<ul class="tree-folder-items<?= $c_show ? ' active' : '' ?>">
@@ -166,7 +183,7 @@
 			_url('index', $actual_view, 'get', 'f_' . $feed->id()) . $state_filter_manual ?>">
 		<?php
 		if ($show_favicon || $f_active) { ?><img class="favicon" src="<?= $feed->favicon() ?>" alt="✇" loading="lazy" /><?php }
-		?><span class="title"><?= $feed->name() ?></span></a></li>
+		?><span class="title"><?= $feed->name() ?></span><?= $unreadCount(format_number($feed->nbNotRead()), $hideSucFeed) ?></a></li>
 <?php
 	endforeach;
 ?>

@@ -430,10 +430,21 @@ button:hover img.icon,
 	border-radius: 2px;
 }
 
-/*=== Buttons */
+/*=== Buttons
+	Laid out as a flex row rather than the base theme's `inline-block`. With
+	`inline-block`, an icon is placed by `vertical-align: middle` against the
+	text baseline box, so it sits a fraction low and the offset changes with the
+	font metrics; a flex row centres icon and label on one axis whatever the
+	face. `gap` then replaces the per-icon margins the base theme sets — those
+	are zeroed below so the two never add up. */
+
 .btn {
 	padding: 0.4rem var(--q-space-3);
 	background-color: var(--q-surface);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--q-space-1);
 	color: var(--q-ink-2);
 	font-family: inherit;
 	font-size: var(--q-text-sm);
@@ -443,6 +454,19 @@ button:hover img.icon,
 	line-height: 1.25;
 	white-space: nowrap;
 	transition: background-color var(--q-motion) var(--q-ease), color var(--q-motion) var(--q-ease), border-color var(--q-motion) var(--q-ease);
+}
+
+/* The base theme reveals this one with `display: inline-block`, at a higher
+   specificity than `.btn` — restate it as a flex row. */
+
+.btn-state2.show {
+	display: inline-flex;
+}
+
+/* Spacing between an icon and its label is the flex gap, everywhere. */
+.btn > .icon,
+.btn-icon-text > .icon {
+	margin: 0;
 }
 
 .btn:hover {
@@ -567,7 +591,24 @@ button:disabled,
 	padding: var(--q-space-3) var(--q-space-4);
 }
 
-/*=== Dropdown */
+/*=== Dropdown
+	Toggles and menu entries get the same flex treatment as the buttons above:
+	`.btn.dropdown-toggle` is already covered by the `.btn` rule, `:not(.btn)`
+	picks up the bare toggles (article row actions, article bottom line, category
+	chevrons) without touching the `display: none` the base theme applies to
+	every toggle when printing — see the print block at the end of the file. */
+
+.dropdown-toggle:not(.btn) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--q-space-1);
+}
+
+.flux_content .bottom .dropdown-toggle > .icon {
+	margin: 0;
+}
+
 .dropdown-menu {
 	padding-block: var(--q-space-1);
 	background-color: var(--q-surface);
@@ -592,7 +633,9 @@ button:disabled,
 .dropdown-menu .item > label {
 	margin-inline: var(--q-space-1);
 	padding: var(--q-space-2) var(--q-space-3);
-	display: block;
+	display: flex;
+	align-items: center;
+	gap: var(--q-space-2);
 	color: var(--q-ink-2);
 	font-size: var(--q-text-sm);
 	border-radius: var(--q-radius-sm);
@@ -620,8 +663,9 @@ button:disabled,
 	font-weight: 600;
 }
 
+/* The row is a flex line, so the tick is spaced by the gap, not by a margin. */
 .dropdown-menu > .item[aria-checked="true"] > a::before {
-	margin-inline-end: var(--q-space-2);
+	margin-inline-end: 0;
 	content: "✓";
 	font-weight: 600;
 }
@@ -901,8 +945,7 @@ button:disabled,
 }
 
 /*=== Unread counters — a plain tabular number, never a badge. */
-.aside .category .tree-folder-title .title:not([data-unread="0"])::after,
-.aside .feed .item-title:not([data-unread="0"])::after {
+.aside .unread-count {
 	padding: 0;
 	background-color: transparent;
 	min-width: 0;
@@ -911,12 +954,11 @@ button:disabled,
 	font-weight: 500;
 	border: 0;
 	border-radius: 0;
-	inset-inline-end: var(--q-space-3);
 	font-variant-numeric: tabular-nums;
 }
 
-.aside .feed.active .item-title:not([data-unread="0"])::after,
-.aside .category.active .tree-folder-title .title:not([data-unread="0"])::after {
+.aside .feed.active .unread-count,
+.aside .category.active > .tree-folder-title > .unread-count {
 	color: var(--q-ink);
 	font-weight: 600;
 	border: 0;
@@ -952,6 +994,16 @@ button:disabled,
 
 .nav_menu .group {
 	margin-inline: var(--q-space-1);
+}
+
+/* The sidebar toggle is rendered by the views with the shared "category"
+   glyph, which reads as "browse categories" rather than "show / hide the
+   sidebar". Swapping the image in CSS keeps the promise that this theme
+   changes no view: `content` replaces the source of the `<img>`, and the
+   `img.icon` tone filter still applies to the replacement. */
+
+#nav_menu_toggle_aside .btn > img.icon {
+	content: url("icons/panel-left.svg");
 }
 
 /* "Mark all as read" and its caret read as one split button. */
@@ -1606,6 +1658,15 @@ a.website:hover .favicon {
 /*==========*/
 
 @media print {
+	/* Restated at the specificity of the rules that set the flex `display`
+	   above, which come later in the cascade than the base theme's own print
+	   rule and would otherwise keep the toggles on the page. */
+
+	.btn.dropdown-toggle,
+	.dropdown-toggle:not(.btn) {
+		display: none;
+	}
+
 	.content .text {
 		color: #000;
 		font-size: 11pt;
